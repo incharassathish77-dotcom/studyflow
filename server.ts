@@ -7,8 +7,8 @@ import tasksRouter from './server/routes/tasks.ts';
 
 dotenv.config();
 
-const PORT = 3000;
 const isProduction = process.env.NODE_ENV === 'production';
+const PORT = isProduction ? Number(process.env.PORT) || 3000 : 3000;
 
 async function startServer() {
   const app = express();
