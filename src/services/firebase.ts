@@ -18,6 +18,9 @@ export interface FirestoreErrorInfo {
   error: string;
   operationType: OperationType;
   path: string | null;
+  authInfo: {
+    userId: string | null;
+  };
 }
 
 export function handleFirestoreError(
@@ -27,11 +30,33 @@ export function handleFirestoreError(
 ): never {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: null,
+    },
     operationType,
     path,
   };
   console.error('Firestore Error: ', JSON.stringify(errInfo));
-  throw new Error(errInfo.error || 'Unable to sync with database.');
+  throw new Error(JSON.stringify(errInfo));
+}
+
+export function extractErrorMessage(
+  error: unknown,
+  fallback = 'An unexpected error occurred.',
+): string {
+  const raw = error instanceof Error ? error.message : String(error ?? '');
+  if (!raw) return fallback;
+  if (raw.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(raw) as { error?: unknown };
+      if (typeof parsed.error === 'string' && parsed.error.trim()) {
+        return parsed.error;
+      }
+    } catch {
+      // Fall through to raw message
+    }
+  }
+  return raw;
 }
 
 async function testConnection() {

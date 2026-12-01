@@ -6,6 +6,7 @@ import { ToastContainer } from '../components/ToastContainer.tsx';
 import { TaskDetailModal } from '../components/modals/TaskDetailModal.tsx';
 import { TaskModal } from '../components/modals/TaskModal.tsx';
 import { useTasks } from '../hooks/useTasks.ts';
+import { extractErrorMessage } from '../services/firebase.ts';
 import type {
   NavSection,
   Task,
@@ -98,7 +99,7 @@ export function Dashboard() {
       showToast('success', 'Task deleted.');
       setPendingDeleteTask(null);
     } catch (err) {
-      showToast('error', err instanceof Error ? err.message : 'Unable to delete task.');
+      showToast('error', extractErrorMessage(err, 'Unable to delete task.'));
     } finally {
       setIsDeleting(false);
     }
@@ -142,8 +143,12 @@ export function Dashboard() {
               onQuickAddTask={() => openAddTask()}
               onViewTask={(task) => setViewingTask(task)}
               onToggleTaskStatus={async (id, status) => {
-                await setTaskStatus(id, status);
-                showToast('success', `Task marked as ${status}.`);
+                try {
+                  await setTaskStatus(id, status);
+                  showToast('success', `Task marked as ${status}.`);
+                } catch (err) {
+                  showToast('error', extractErrorMessage(err, 'Unable to update task status.'));
+                }
               }}
               onNavigate={handleNavigate}
             />
@@ -196,8 +201,12 @@ export function Dashboard() {
         onEdit={openEditTask}
         onDelete={(task) => setPendingDeleteTask(task)}
         onToggleStatus={async (id, status) => {
-          await setTaskStatus(id, status);
-          showToast('success', `Task marked as ${status}.`);
+          try {
+            await setTaskStatus(id, status);
+            showToast('success', `Task marked as ${status}.`);
+          } catch (err) {
+            showToast('error', extractErrorMessage(err, 'Unable to update task status.'));
+          }
         }}
       />
 

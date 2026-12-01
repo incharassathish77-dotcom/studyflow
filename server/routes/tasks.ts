@@ -100,7 +100,10 @@ router.post('/validate', (req, res) => {
   if (typeof rawDueTime !== 'string') {
     errors.dueTime = 'Due time must be a string.';
   }
-  const dueTime = typeof rawDueTime === 'string' ? rawDueTime.trim() : '';
+  const rawTimeTrimmed = typeof rawDueTime === 'string' ? rawDueTime.trim() : '';
+  const dueTime = /^\d{2}:\d{2}:\d{2}$/.test(rawTimeTrimmed)
+    ? rawTimeTrimmed.slice(0, 5)
+    : rawTimeTrimmed;
   if (!isValidTime24(dueTime, true)) {
     errors.dueTime = 'Please enter a valid 24-hour time (HH:MM).';
   }

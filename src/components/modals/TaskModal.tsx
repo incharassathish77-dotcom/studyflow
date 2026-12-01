@@ -8,6 +8,7 @@ import {
   type TaskFormValues,
   type TaskStatus,
 } from '../../types/studyflow.ts';
+import { extractErrorMessage } from '../../services/firebase.ts';
 import { getTodayStr } from '../../utils/dateUtils.ts';
 
 interface TaskModalProps {
@@ -92,12 +93,13 @@ export function TaskModal({
     setSubmitError(null);
     setIsSubmitting(true);
     try {
+      const trimmedTime = dueTime.trim();
       await onSubmit({
         title: title.trim(),
         description: description.trim(),
         category,
         dueDate: dueDate.trim(),
-        dueTime: dueTime.trim(),
+        dueTime: /^\d{2}:\d{2}:\d{2}$/.test(trimmedTime) ? trimmedTime.slice(0, 5) : trimmedTime,
         priority,
         status,
         completedAt:
@@ -107,7 +109,7 @@ export function TaskModal({
       });
       onClose();
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Unable to save task.');
+      setSubmitError(extractErrorMessage(err, 'Unable to save task.'));
     } finally {
       setIsSubmitting(false);
     }

@@ -11,6 +11,7 @@ import {
   Plus,
   Trash2,
 } from 'lucide-react';
+import { extractErrorMessage } from '../services/firebase.ts';
 import type { PriorityLevel, Task, TaskStatus } from '../types/studyflow.ts';
 import {
   formatDateStr,
@@ -125,7 +126,7 @@ export function CalendarView({
       await onToggleTaskStatus(task.id, nextStatus);
       onToast('success', `Task marked as ${nextStatus}.`);
     } catch (err) {
-      onToast('error', err instanceof Error ? err.message : 'Unable to update task status.');
+      onToast('error', extractErrorMessage(err, 'Unable to update task status.'));
     } finally {
       setBusyId(null);
     }

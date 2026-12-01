@@ -12,6 +12,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { exportTasksCsv } from '../services/apiService.ts';
+import { extractErrorMessage } from '../services/firebase.ts';
 import {
   STUDYFLOW_LIMITS,
   type PriorityLevel,
@@ -118,7 +119,7 @@ export function TasksView({
       await onUpdateStatus(task.id, nextStatus);
       onToast('success', `Task marked as ${nextStatus}.`);
     } catch (err) {
-      onToast('error', err instanceof Error ? err.message : 'Unable to update task status.');
+      onToast('error', extractErrorMessage(err, 'Unable to update task status.'));
     } finally {
       setBusyId(null);
     }
@@ -131,7 +132,7 @@ export function TasksView({
       await onUpdatePriority(task.id, nextPriority);
       onToast('success', `Priority updated to ${nextPriority}.`);
     } catch (err) {
-      onToast('error', err instanceof Error ? err.message : 'Unable to update task priority.');
+      onToast('error', extractErrorMessage(err, 'Unable to update task priority.'));
     } finally {
       setBusyId(null);
     }
@@ -144,7 +145,7 @@ export function TasksView({
       await exportTasksCsv(filteredTasks);
       onToast('success', 'Tasks exported to CSV.');
     } catch (err) {
-      onToast('error', err instanceof Error ? err.message : 'Export failed.');
+      onToast('error', extractErrorMessage(err, 'Export failed.'));
     } finally {
       setIsExporting(false);
     }

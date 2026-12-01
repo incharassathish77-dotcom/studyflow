@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { validateTaskOnServer } from '../services/apiService.ts';
+import { extractErrorMessage } from '../services/firebase.ts';
 import {
   createTaskDoc,
   deleteTaskDoc,
@@ -32,7 +33,7 @@ export function useTasks() {
         setError(null);
       },
       (err) => {
-        setError(err.message);
+        setError(extractErrorMessage(err, 'Unable to load tasks from database.'));
         setLoading(false);
       },
     );
@@ -48,13 +49,13 @@ export function useTasks() {
       setTasks(items);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to refresh tasks.');
+      setError(extractErrorMessage(err, 'Failed to refresh tasks.'));
     }
   }, []);
 
-  const addTask = useCallback(async (values: TaskFormValues) => {
+  const addTask = useCallback(async (values: TaskFormValues): Promise<string> => {
     const sanitized = await validateTaskOnServer(values);
-    await createTaskDoc(sanitized);
+    return createTaskDoc(sanitized);
   }, []);
 
   const editTask = useCallback(async (taskId: string, values: TaskFormValues) => {

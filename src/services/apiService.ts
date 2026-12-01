@@ -14,7 +14,14 @@ export async function validateTaskOnServer(values: TaskFormValues): Promise<Task
     body: JSON.stringify(values),
   });
 
-  const data = (await response.json()) as ValidateResponse<TaskFormValues>;
+  const rawText = await response.text();
+  let data: ValidateResponse<TaskFormValues> = { valid: false };
+  try {
+    data = JSON.parse(rawText) as ValidateResponse<TaskFormValues>;
+  } catch {
+    throw new Error(`Server validation returned an invalid response (${response.status}).`);
+  }
+
   if (!response.ok || !data.valid || !data.sanitized) {
     const firstFieldError = data.errors ? Object.values(data.errors)[0] : undefined;
     throw new Error(firstFieldError || data.error || 'Task validation failed.');

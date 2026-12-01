@@ -49,7 +49,10 @@ export function subscribeTasks(
     q,
     (snapshot) => {
       const items = snapshot.docs.map((docSnap) =>
-        mapTaskDoc(docSnap.id, docSnap.data() as Record<string, unknown>),
+        mapTaskDoc(
+          docSnap.id,
+          docSnap.data({ serverTimestamps: 'estimate' }) as Record<string, unknown>,
+        ),
       );
       onData(items);
     },
@@ -67,7 +70,10 @@ export async function fetchTasksOnce(): Promise<Task[]> {
   try {
     const snapshot = await getDocs(query(collection(db, 'tasks')));
     return snapshot.docs.map((docSnap) =>
-      mapTaskDoc(docSnap.id, docSnap.data() as Record<string, unknown>),
+      mapTaskDoc(
+        docSnap.id,
+        docSnap.data({ serverTimestamps: 'estimate' }) as Record<string, unknown>,
+      ),
     );
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, 'tasks');
