@@ -39,7 +39,6 @@ import {
 } from '../utils/dateUtils.ts';
 
 interface DashboardViewProps {
-  displayName: string;
   profile: UserProfile | null;
   tasks: Task[];
   assignments: Assignment[];
@@ -56,15 +55,7 @@ interface DashboardViewProps {
   onNavigate: (section: NavSection) => void;
 }
 
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
-}
-
 export function DashboardView({
-  displayName,
   profile,
   tasks,
   assignments,
@@ -82,7 +73,6 @@ export function DashboardView({
 }: DashboardViewProps) {
   const today = getTodayStr();
   const weekStart = getWeekStartDateStr(today);
-  const firstName = displayName.split(' ')[0] || 'Student';
 
   const stats = useMemo(() => {
     const totalTasks = tasks.length;
@@ -277,11 +267,11 @@ export function DashboardView({
       {/* Greeting & Quick Actions */}
       <section className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-900 text-balance">
-            {getGreeting()}, {firstName}
-          </h2>
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-slate-900 text-balance">
+            Welcome to StudyFlow
+          </h1>
           <p className="mt-1 text-sm text-slate-500">
-            Plan Smarter. Study Better. Achieve More.
+            Plan your tasks. Manage your time. Achieve your goals.
           </p>
         </div>
 

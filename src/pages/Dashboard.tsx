@@ -324,7 +324,6 @@ export function Dashboard({ user, onExitGuestToSignup }: DashboardProps) {
 
           {activeSection === 'dashboard' && (
             <DashboardView
-              displayName={displayName}
               profile={data.profile}
               tasks={data.tasks}
               assignments={data.assignments}
